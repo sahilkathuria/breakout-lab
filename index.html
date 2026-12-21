@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Breakout Lab" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <title>Breakout Lab — Gold &amp; Crypto Suite</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1>Breakout Lab</h1>
+        <span class="sub">Gold PAXG · BTC · ETH · Paper Simulator</span>
+      </div>
+      <div class="header-right">
+        <div class="bal-pill" id="hdr-bal">$10,000</div>
+        <span class="badge badge-green" id="hdr-guard">MSRD OK</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TAB 1: WINNERS & LIVE BACKTEST -->
+    <section id="view-winners" class="view active">
+      <div class="banner-note">
+        <b>Educational Paper Simulator:</b> Gold <code>PAXGUSDT 4H BB(20,1.5)</code> is the only setup with a 6-yr PF &gt; 1.70. Pass 30 paper trades before risking real capital.
+      </div>
+      <div id="winner-list" class="stack"></div>
+
+      <div class="card mt">
+        <h3>Quick Live Backtest (No TradingView)</h3>
+        <div class="form-row mt-s">
+          <select id="bt-setup"></select>
+          <select id="bt-risk">
+            <option value="1">1% Risk / Trade</option>
+            <option value="2">2% Risk / Trade</option>
+          </select>
+        </div>
+        <button id="btn-bt" class="btn btn-primary full mt-s">Run Live Binance Backtest (500 Bars)</button>
+        <div id="bt-res" class="mt-s muted">Tap to fetch live candles and run exact Pine v6 logic directly on your iPhone.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE SCANNER -->
+    <section id="view-scanner" class="view">
+      <div class="row-between">
+        <h2>Live Market Scanner</h2>
+        <button id="btn-scan" class="btn btn-primary btn-sm">Scan Now</button>
+      </div>
+      <p class="muted">Zero-repaint closed candles + confirmed 1D/4H HTF EMA-50 bias.</p>
+      <div id="scan-list" class="stack mt-s">
+        <div class="card muted">Tap <b>Scan Now</b> to fetch live Gold (PAXG), BTC &amp; ETH prices and active signals.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAPER TRADING -->
+    <section id="view-paper" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h3>Paper Account</h3>
+          <div id="paper-badges" class="badges"></div>
+        </div>
+        <div id="paper-chart" class="chart-box mt-s"></div>
+        <div class="row-gap mt-s">
+          <button id="btn-sync" class="btn btn-secondary flex1">Sync Live SL/TP</button>
+          <button id="btn-reset" class="btn btn-danger">Reset $10k</button>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h3>New Paper Trade (MSRD Guarded)</h3>
+        <form id="paper-form" class="form-stack mt-s">
+          <div class="form-row">
+            <select id="pt-sym">
+              <option value="PAXGUSDT">PAXGUSDT (Gold)</option>
+              <option value="BTCUSDT">BTCUSDT</option>
+              <option value="ETHUSDT">ETHUSDT</option>
+            </select>
+            <select id="pt-side">
+              <option value="LONG">LONG</option>
+              <option value="SHORT">SHORT</option>
+            </select>
+          </div>
+          <select id="pt-strat">
+            <option value="Gold PAXG 4H — BB(20, 1.5)">Gold PAXG 4H — BB(20, 1.5)</option>
+            <option value="Gold PAXG 1H — BB(20, 1.5)">Gold PAXG 1H — BB(20, 1.5)</option>
+            <option value="BTC 4H — BOX Pattern">BTC 4H — BOX Pattern</option>
+            <option value="ETH 1H — BOX Pattern">ETH 1H — BOX Pattern</option>
+            <option value="BTC 4H — 9/20 EMA">BTC 4H — 9/20 EMA</option>
+          </select>
+          <div class="form-row">
+            <input id="pt-entry" type="number" step="any" placeholder="Entry Price" required />
+            <input id="pt-sl" type="number" step="any" placeholder="Stop Loss" required />
+          </div>
+          <div class="form-row">
+            <input id="pt-tp" type="number" step="any" placeholder="Take Profit" required />
+            <input id="pt-lev" type="number" step="1" min="1" max="25" value="5" placeholder="Leverage" />
+          </div>
+          <button type="submit" class="btn btn-primary full">Open Paper Trade</button>
+        </form>
+        <div id="pt-msg" class="msg mt-s"></div>
+      </div>
+
+      <div class="card mt">
+        <h3>Open Positions (<span id="open-cnt">0</span>)</h3>
+        <div id="open-list" class="stack mt-s"></div>
+      </div>
+
+      <div class="card mt">
+        <h3>Closed History (<span id="closed-cnt">0</span>)</h3>
+        <div id="closed-list" class="stack mt-s"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MSRD RISK & CHECKLIST -->
+    <section id="view-msrd" class="view">
+      <div class="card">
+        <h3>Live-Readiness Gate</h3>
+        <div id="gate-box" class="mt-s"></div>
+      </div>
+
+      <div class="card mt">
+        <h3>Margin &amp; Liquidation Calculator</h3>
+        <p class="muted"><code>Margin = (Account × Risk%) ÷ (SL% × Lev)</code></p>
+        <form id="calc-form" class="form-stack mt-s">
+          <div class="form-row">
+            <input id="c-entry" type="number" step="any" value="3650" placeholder="Entry" />
+            <input id="c-sl" type="number" step="any" value="3577" placeholder="SL (2%)" />
+          </div>
+          <div class="form-row">
+            <input id="c-risk" type="number" step="0.1" value="1.0" placeholder="Risk %" />
+            <input id="c-lev" type="number" step="1" value="5" placeholder="Leverage" />
+          </div>
+          <button type="submit" class="btn btn-primary full">Calculate Safe Size</button>
+        </form>
+        <div id="calc-out" class="box mt-s muted">Tap Calculate to verify liquidation safety.</div>
+      </div>
+
+      <div class="card mt">
+        <h3>7-Point Pre-Trade Checklist</h3>
+        <div id="chk-list" class="chk-stack mt-s">
+          <label><input type="checkbox" checked /> 1. Market structure clear (not choppy)</label>
+          <label><input type="checkbox" checked /> 2. Price at key level (not mid-range)</label>
+          <label><input type="checkbox" checked /> 3. Risk-Reward &gt;= 1:2.5</label>
+          <label><input type="checkbox" checked /> 4. Not chasing FOMO candle</label>
+          <label><input type="checkbox" checked /> 5. Not revenge-trading a prior loss</label>
+          <label><input type="checkbox" checked /> 6. Clear structural invalidation SL</label>
+          <label><input type="checkbox" checked /> 7. Aligned with 1D/4H HTF EMA-50</label>
+        </div>
+        <input id="j-note" class="mt-s full-input" type="text" placeholder="Short journal note..." />
+        <button id="btn-journal" class="btn btn-secondary full mt-s">Log Checklist to Journal</button>
+        <div id="j-list" class="stack mt-s"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 76 TRADINGVIEW RUNS -->
+    <section id="view-archive" class="view">
+      <h2>76 TradingView Backtest Runs</h2>
+      <div class="form-row mt-s">
+        <select id="ar-sym">
+          <option value="ALL">All 7 Markets</option>
+          <option value="PAXG">Gold PAXG</option>
+          <option value="XAUUSD">Gold XAUUSD</option>
+          <option value="BTC">BTC</option>
+          <option value="ETH">ETH</option>
+          <option value="SOL">SOL</option>
+          <option value="XRP">XRP</option>
+          <option value="XAGUSD">Silver XAG</option>
+        </select>
+        <select id="ar-filter">
+          <option value="ALL">All 76 Runs</option>
+          <option value="POS">Profitable Only</option>
+          <option value="REFINED">Refined (20)</option>
+        </select>
+      </div>
+      <div id="ar-list" class="stack mt-s"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tbtn active" data-view="winners"><span>★</span><small>Winners</small></button>
+    <button class="tbtn" data-view="scanner"><span>◎</span><small>Scanner</small></button>
+    <button class="tbtn" data-view="paper"><span>⇄</span><small>Paper</small></button>
+    <button class="tbtn" data-view="msrd"><span>🛡</span><small>MSRD</small></button>
+    <button class="tbtn" data-view="archive"><span>▤</span><small>76 Runs</small></button>
+  </nav>
+
+  <script src="./tv_results_data.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

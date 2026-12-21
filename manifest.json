@@ -1,0 +1,14 @@
+{
+  "name": "Breakout Lab — Gold & Crypto Suite",
+  "short_name": "Breakout Lab",
+  "description": "Backtest-verified Gold PAXG 4H BB(20,1.5), BTC/ETH BOX & 9/20 EMA scanner, 76-run TV archive, and MSRD paper-trading simulator.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
